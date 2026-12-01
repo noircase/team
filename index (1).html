@@ -1,0 +1,343 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>noircase team</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* noircase work portal. Model: client > job (one person's work for that client this month, the unit the team is paid on) > checklist.
+   Views: #  = this month (all clients), #c-<client> = one client, #p-<person> = one person's work grouped by client.
+   House style: Cloud Dancer page, charcoal type, soft grey rules, muted blush accents; display face only on the main title. */
+:root{
+  --cloud:#F0EEE9;--paper:#FAF9F6;--ink:#2B2A28;--muted:#7A766F;--grey:#D6D2CA;--blush:#E3C7BE;--blush-ink:#8A5A4E;
+  --s-todo:#E6E2DB;--s-work:#EBD9B4;--s-stuck:#E7B3A8;--s-wait:#DAD3E6;--s-done:#C8DCC6;
+  --late:#A3402F;--ok:#4E7A55;
+  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --text:"Inter","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--cloud)}
+body{color:var(--ink);font-family:var(--text);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--blush-ink);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--cloud)}
+.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));max-width:1080px;margin:0 auto}
+
+.top .bar{display:flex;align-items:baseline;gap:16px;padding-block:22px 14px;border-bottom:1px solid var(--ink)}
+.mark{font-weight:700;font-size:22px;letter-spacing:-.045em;text-decoration:none}
+.tag{font-size:12px;color:var(--muted)}
+.top .spacer{flex:1}
+.datel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.navs{display:flex;gap:28px;flex-wrap:wrap;padding:12px 0 0;border-bottom:1px solid var(--grey)}
+.nav{display:flex;gap:18px;align-items:baseline;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.nav::-webkit-scrollbar{display:none}
+.nav .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);flex:none}
+.nav a{flex:none;text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);padding:4px 0 10px;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+.hero{padding:40px 0 24px}
+.kick{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.display{font-family:var(--display);font-weight:400;text-transform:lowercase;letter-spacing:-.01em;line-height:.95;margin:0;font-size:clamp(46px,8.5vw,88px);text-wrap:balance}
+.lede{max-width:60ch;color:var(--muted);margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--grey);margin:0 0 34px}
+.fig{padding:16px 14px 14px 0;border-right:1px solid var(--grey)}
+.fig:last-child{border-right:0}
+.fig+.fig{padding-left:16px}
+.fig b{display:block;font-size:36px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.fig span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fig.late b{color:var(--late)}
+
+.sh{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ink);padding:0 0 10px;margin:0 0 14px}
+.sh .no{font-size:11px;letter-spacing:.12em;color:var(--muted);min-width:22px}
+.sh h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em}
+.sh .kind{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sh .count{margin-left:auto;font-size:12px;color:var(--muted)}
+.sh a{text-decoration:none}
+.sh a:hover{text-decoration:underline}
+section.block{margin:0 0 38px}
+
+/* client cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:40px}
+.card{background:var(--paper);border:1px solid var(--grey);border-radius:22px;padding:20px 22px 18px;text-decoration:none;display:grid;gap:12px;transition:border-color .15s}
+.card:hover{border-color:var(--ink)}
+.card .top2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em}
+.card .kind{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.card .line{display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.card .line b{color:var(--ink);font-weight:600}
+.card .line .late b{color:var(--late)}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:600;border:1px solid var(--grey);border-radius:999px;padding:3px 10px;background:var(--cloud)}
+.meter{height:3px;background:var(--grey);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.next{font-size:12.5px;color:var(--muted)}
+.next b{color:var(--ink);font-weight:600}
+
+/* team strip */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:40px}
+.mate{background:var(--paper);border:1px solid var(--grey);border-radius:18px;padding:14px 16px;text-decoration:none;display:grid;gap:4px}
+.mate:hover{border-color:var(--ink)}
+.mate b{font-size:15px;font-weight:600}
+.mate span{font-size:12px;color:var(--muted)}
+.mate .late{color:var(--late);font-weight:600}
+
+/* job card */
+.job{background:var(--paper);border:1px solid var(--grey);border-radius:18px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.job.done{opacity:.75}
+.job .head{min-width:0}
+.job .t{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.job.done .t{text-decoration:line-through;color:var(--muted)}
+.job .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.job .sub b{color:var(--ink);font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.pill{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.st-todo{background:var(--s-todo)}.st-work{background:var(--s-work)}.st-stuck{background:var(--s-stuck)}.st-wait{background:var(--s-wait)}.st-done{background:var(--s-done)}
+.pr{background:transparent;border:1px solid var(--grey);color:var(--muted)}
+.pr-Urgent{border-color:var(--late);color:var(--late)}
+.pr-High{border-color:var(--ink);color:var(--ink)}
+.due{font-size:12px;color:var(--muted);white-space:nowrap}
+.due.late{color:var(--late);font-weight:600}
+.new{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--blush-ink);background:var(--blush);border-radius:999px;padding:3px 9px}
+.items{grid-column:1 / -1;list-style:none;margin:8px 0 0;padding:10px 0 0;border-top:1px dashed var(--grey);display:grid;gap:5px;font-size:13px}
+.items li{display:flex;gap:10px}
+.items li::before{content:"";flex:none;width:9px;height:9px;border:1px solid var(--muted);border-radius:50%;margin-top:5px}
+.items li.ok::before{background:var(--ok);border-color:var(--ok)}
+.items li.ok{color:var(--muted);text-decoration:line-through}
+.prog{grid-column:1 / -1;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.prog .meter{flex:1}
+
+.linkrow{grid-column:1 / -1;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.linkrow a{font-weight:600;color:var(--blush-ink);overflow-wrap:anywhere}
+.linkrow .meta{color:var(--muted)}
+.linkrow .add{all:unset;cursor:pointer;font-weight:600;color:var(--muted)}
+.linkrow .add:hover{color:var(--ink)}
+.linkrow input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--grey);border-radius:999px;background:var(--cloud);color:var(--ink)}
+.linkrow .save{font:inherit;font-weight:600;border:0;border-radius:999px;padding:8px 14px;background:var(--ink);color:var(--cloud);cursor:pointer}
+.linkrow .save:disabled{opacity:.5}
+.linkrow .msg{flex-basis:100%;color:var(--muted)}
+
+.inbox{background:var(--blush);border-radius:22px;padding:18px 22px;margin:0 0 38px;display:grid;gap:8px}
+.inbox h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.inbox .row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:13px}
+.inbox .row a{font-weight:700;color:var(--blush-ink)}
+.inbox .row span{opacity:.75}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--grey);border-radius:18px;font-size:13px}
+details.more{border-top:1px solid var(--grey);padding-top:10px;margin-bottom:38px}
+details.more summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0 10px}
+.foot{padding-block:30px 44px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--grey);margin-top:10px}
+.foot b{font-weight:700;letter-spacing:-.04em;color:var(--ink);font-size:14px}
+@media (max-width:640px){
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig:nth-child(2){border-right:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--grey)}
+  .fig:nth-child(3){padding-left:0}
+  .job{grid-template-columns:minmax(0,1fr)}
+  .tags{justify-content:flex-start}
+  .datel{display:none}
+  .navs{gap:8px;flex-direction:column}
+  .hero{padding:28px 0 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top wrap">
+  <div class="bar">
+    <a class="mark" href="#">noircase</a>
+    <span class="tag">round the edges</span>
+    <div class="spacer"></div>
+    <div class="datel" id="todayLbl"></div>
+  </div>
+  <div class="navs">
+    <nav class="nav" id="navClients" aria-label="Clients"></nav>
+    <nav class="nav" id="navTeam" aria-label="Team"></nav>
+  </div>
+</header>
+<main class="wrap" id="view"></main>
+<footer class="wrap"><div class="foot"><b>noircase</b><span id="foot"></span></div></footer>
+
+<script>
+window.__startBoard=function(){
+  const DATA=window.__BOARD;
+  const PEOPLE=DATA.people||[],CLIENTS=DATA.clients||[],JOBS=DATA.jobs||[];
+  const SLUG={"Not started":"todo","Working on it":"work","Stuck":"stuck","Waiting on client":"wait","Done":"done"};
+  const PRANK={Urgent:0,High:1,Medium:2,Low:3};
+  const tz=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"});
+  const TODAY=tz.format(new Date()),MONTH=TODAY.slice(0,7);
+  const addDays=(d,n)=>{const [y,m,dd]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)};
+  const WEEK_END=addDays(TODAY,7);
+  const fmt=(d,o)=>{if(!d)return "No date";const [y,m,dd]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,dd||1)).toLocaleDateString("en-GB",Object.assign({weekday:"short",day:"numeric",month:"short",timeZone:"UTC"},o||{}))};
+  const monthName=fmt(MONTH+"-01",{weekday:undefined,day:undefined,month:"long",year:"numeric"});
+  const slug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const two=n=>String(n).padStart(2,"0");
+  function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(2)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+  const put=(el,...kids)=>el.replaceChildren(...kids.flat(2).filter(k=>k!=null&&k!==false));
+
+  const isDone=j=>j.status==="Done";
+  const isLate=j=>!isDone(j)&&j.due&&j.due<TODAY;
+  const dueSoon=j=>!isDone(j)&&j.due&&j.due<=WEEK_END;
+  const doneThisMonth=j=>isDone(j)&&j.doneOn&&j.doneOn.slice(0,7)===MONTH;
+  const items=j=>(j.items||[]).map(s=>Array.isArray(s)?{t:s[0],d:!!s[1]}:s);
+  const byDue=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(PRANK[a.priority]??9)-(PRANK[b.priority]??9);
+  const ofClient=c=>JOBS.filter(j=>j.client===c);
+  const ofPerson=p=>JOBS.filter(j=>j.person===p);
+  const clientKind=c=>(CLIENTS.find(x=>x.name===c)||{}).kind||"";
+  const clientOrder=c=>{const i=CLIENTS.findIndex(x=>x.name===c);return i<0?99:i};
+
+  const dayNo=(()=>{const [y,m,d]=TODAY.split("-").map(Number);const n=(Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5+1;const tot=(y%4===0&&(y%100!==0||y%400===0))?366:365;return{n,tot}})();
+  document.getElementById("todayLbl").textContent=fmt(TODAY,{weekday:"long",year:"numeric",month:"long"})+" · day "+dayNo.n+" of "+dayNo.tot;
+  if(DATA.updated){const u=new Date(DATA.updated);document.getElementById("foot").textContent="Updated by Claude, "+u.toLocaleString("en-GB",{timeZone:"Asia/Karachi",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+" Pakistan time. Send your progress to Naseer and it shows here at the next update."}
+
+  /* links (optional, saved in the shared store when the viewer is signed in) */
+  let LINKS={},db=null,canWrite=false,dbReady=false;const drafts={},openRow={},busy={};
+  const goodUrl=u=>/^https:\/\/[^\s<>"]+$/i.test(u);
+  function linkRow(j){
+    const ls=LINKS[j.id]||[];
+    const kids=ls.map(l=>[goodUrl(l.url)?h("a",{href:l.url,target:"_blank",rel:"noopener",text:"open link"}):h("span",{text:l.url}),h("span",{class:"meta",text:fmt((l.at||"").slice(0,10))})]);
+    if(dbReady&&canWrite&&!isDone(j)){
+      if(openRow[j.id]){
+        const inp=h("input",{type:"url",placeholder:"Paste a link","aria-label":"Link for "+j.title,value:drafts[j.id]||""});
+        inp.addEventListener("input",()=>{drafts[j.id]=inp.value});
+        const msg=h("span",{class:"msg"});
+        const btn=h("button",{type:"button",class:"save",disabled:!!busy[j.id],text:"Save"});
+        btn.addEventListener("click",async()=>{
+          const url=(inp.value||"").trim();
+          if(!goodUrl(url)){msg.textContent="Paste a full link that starts with https://";return}
+          busy[j.id]=true;btn.disabled=true;
+          try{await db.collection("links").add({task:j.id,url,at:new Date().toISOString()});drafts[j.id]="";openRow[j.id]=false}
+          catch(e){msg.textContent=e&&e.code==="invalid_argument"?"Ask Naseer for access to add links.":"Could not save. Try again."}
+          finally{busy[j.id]=false;btn.disabled=false}
+        });
+        inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click()});
+        kids.push(inp,btn,msg);
+      }else{
+        const a=h("button",{type:"button",class:"add",text:ls.length?"+ another link":"+ add link"});
+        a.addEventListener("click",()=>{openRow[j.id]=true;keep(()=>{});const el=[...document.querySelectorAll("input[aria-label]")].find(i=>i.getAttribute("aria-label")==="Link for "+j.title);if(el)el.focus()});
+        kids.push(a);
+      }
+    }
+    return kids.length?h("div",{class:"linkrow"},kids):null;
+  }
+
+  function jobCard(j,ctx){
+    const it=items(j),nd=it.filter(x=>x.d).length,pct=it.length?Math.round(nd/it.length*100):0;
+    const sub=[];
+    if(!ctx)sub.push(h("b",{text:j.client}),h("b",{text:j.person}));
+    if(j.for)sub.push("for "+j.for);
+    return h("article",{class:"job"+(isDone(j)?" done":"")},
+      h("div",{class:"head"},h("div",{class:"t",text:j.title}),
+        h("div",{class:"sub"},sub.map((x,i)=>[i?" · ":"",x]))),
+      h("div",{class:"tags"},
+        j.added===TODAY&&!isDone(j)?h("span",{class:"new",text:"New today"}):null,
+        h("span",{class:"pill st-"+(SLUG[j.status]||"todo"),text:j.status||"Not started"}),
+        j.priority?h("span",{class:"pill pr pr-"+j.priority,text:j.priority}):null,
+        h("span",{class:"due"+(isLate(j)?" late":""),text:isDone(j)&&j.doneOn?"Done "+fmt(j.doneOn):fmt(j.due)})),
+      it.length&&!isDone(j)?h("ul",{class:"items"},it.map(x=>h("li",{class:x.d?"ok":"",text:x.t}))):null,
+      it.length&&!isDone(j)?h("div",{class:"prog"},h("div",{class:"meter"},h("i",{style:"width:"+pct+"%"})),h("span",{text:nd+" of "+it.length+" done"})):null,
+      linkRow(j));
+  }
+  function figs(list){return h("div",{class:"figs"},list.map(([n,l,late])=>h("div",{class:"fig"+(late&&n?" late":"")},h("b",{text:n}),h("span",{text:l}))))}
+  function sectionHead(i,title,kind,count,href){
+    return h("div",{class:"sh"},h("span",{class:"no",text:two(i)}),href?h("a",{href},h("h2",{text:title})):h("h2",{text:title}),kind?h("span",{class:"kind",text:kind}):null,h("span",{class:"count",text:count}));
+  }
+  const jobsText=n=>n+(n===1?" job":" jobs");
+
+  function renderNav(cur){
+    put(document.getElementById("navClients"),h("span",{class:"lbl",text:"Clients"}),
+      h("a",{href:"#",class:cur===""?"on":"",text:"all"}),
+      CLIENTS.filter(c=>ofClient(c.name).length).map(c=>h("a",{href:"#c-"+slug(c.name),class:cur==="c-"+slug(c.name)?"on":"",text:c.name})));
+    put(document.getElementById("navTeam"),h("span",{class:"lbl",text:"Team"}),
+      PEOPLE.map(([n])=>h("a",{href:"#p-"+slug(n),class:cur==="p-"+slug(n)?"on":"",text:n})));
+  }
+
+  function renderHome(v){
+    const open=JOBS.filter(j=>!isDone(j));
+    put(v,
+      h("div",{class:"hero"},h("p",{class:"kick",text:"This month · "+monthName}),h("h1",{class:"display",text:"the work"}),
+        h("p",{class:"lede",text:"Every client has its own section. Each job is one person's work for that client this month, with its checklist. Open a client to see what is pending, or open your name to see your own work."})),
+      figs([[open.length,"Open jobs"],[JOBS.filter(dueSoon).length,"Due this week"],[JOBS.filter(isLate).length,"Late",true],[JOBS.filter(doneThisMonth).length,"Done this month"]]),
+      sectionHead(1,"clients","",CLIENTS.filter(c=>ofClient(c.name).length).length+" clients"),
+      h("div",{class:"cards"},CLIENTS.filter(c=>ofClient(c.name).length).map(c=>{
+        const js=ofClient(c.name),op=js.filter(j=>!isDone(j)).sort(byDue);
+        const all=js.flatMap(items),pct=all.length?Math.round(all.filter(x=>x.d).length/all.length*100):Math.round(js.filter(isDone).length/js.length*100);
+        const people=[...new Set(op.map(j=>j.person))];
+        return h("a",{class:"card",href:"#c-"+slug(c.name)},
+          h("div",{class:"top2"},h("h3",{text:c.name}),h("span",{class:"kind",text:c.kind||""})),
+          h("div",{class:"line"},h("span",null,h("b",{text:op.length})," open"),h("span",{class:js.filter(isLate).length?"late":""},h("b",{text:js.filter(isLate).length})," late"),h("span",null,h("b",{text:js.filter(doneThisMonth).length})," done")),
+          people.length?h("div",{class:"who"},people.map(p=>h("span",{class:"chip",text:p}))):null,
+          h("div",{class:"meter",title:pct+"% of checklist done"},h("i",{style:"width:"+pct+"%"})),
+          h("div",{class:"next"},op[0]?["Next: ",h("b",{text:op[0].title}),", "+op[0].person+", "+fmt(op[0].due)]:"Nothing pending"));
+      })),
+      sectionHead(2,"team","",PEOPLE.length+" people"),
+      h("div",{class:"team"},PEOPLE.map(([n,role])=>{
+        const js=ofPerson(n),op=js.filter(j=>!isDone(j)),late=js.filter(isLate).length;
+        return h("a",{class:"mate",href:"#p-"+slug(n)},h("b",{text:n}),h("span",{text:role}),
+          h("span",null,jobsText(op.length)+" open",late?[" · ",h("span",{class:"late",text:late+" late"})]:null));
+      })));
+  }
+
+  function renderClient(v,c){
+    const js=ofClient(c.name),op=js.filter(j=>!isDone(j)).sort(byDue),done=js.filter(isDone);
+    const people=[...new Set(js.map(j=>j.person))].sort((a,b)=>PEOPLE.findIndex(p=>p[0]===a)-PEOPLE.findIndex(p=>p[0]===b));
+    const all=js.flatMap(items);
+    put(v,
+      h("div",{class:"hero"},h("p",{class:"kick",text:(c.kind||"Client")+" · "+monthName}),h("h1",{class:"display",text:c.name}),c.note?h("p",{class:"lede",text:c.note}):null),
+      figs([[op.length,"Open jobs"],[js.filter(isLate).length,"Late",true],[all.filter(x=>!x.d).length,"Items left"],[js.filter(doneThisMonth).length,"Done this month"]]),
+      people.filter(p=>op.some(j=>j.person===p)).map((p,i)=>{
+        const mine=op.filter(j=>j.person===p);
+        return h("section",{class:"block"},sectionHead(i+1,p,(PEOPLE.find(x=>x[0]===p)||[])[1]||"",jobsText(mine.length),"#p-"+slug(p)),mine.map(j=>jobCard(j,"client")));
+      }),
+      op.length?null:h("div",{class:"empty",text:"Nothing pending for "+c.name+"."}),
+      done.length?h("details",{class:"more"},h("summary",{text:"Done ("+done.length+")"}),done.map(j=>jobCard(j,"client"))):null);
+  }
+
+  function inbox(n){
+    const rows=[];
+    JOBS.filter(j=>j.for===n).forEach(j=>(LINKS[j.id]||[]).forEach(l=>rows.push([j,l])));
+    if(!rows.length)return null;
+    rows.sort((a,b)=>(b[1].at||"").localeCompare(a[1].at||""));
+    return h("section",{class:"inbox"},h("h2",{text:"shared with you"}),
+      rows.map(([j,l])=>h("div",{class:"row"},h("b",{text:j.person}),h("span",{text:j.client+" · "+j.title}),
+        goodUrl(l.url)?h("a",{href:l.url,target:"_blank",rel:"noopener",text:"open link"}):h("span",{text:l.url}))));
+  }
+  function renderPerson(v,n,role){
+    const js=ofPerson(n),op=js.filter(j=>!isDone(j)),done=js.filter(doneThisMonth);
+    const clients=[...new Set(op.map(j=>j.client))].sort((a,b)=>clientOrder(a)-clientOrder(b));
+    put(v,
+      h("div",{class:"hero"},h("p",{class:"kick",text:role+" · "+monthName}),h("h1",{class:"display",text:n})),
+      figs([[op.length,"Open jobs"],[op.filter(dueSoon).length,"Due this week"],[js.filter(isLate).length,"Late",true],[done.length,"Done this month"]]),
+      inbox(n),
+      clients.map((c,i)=>{const mine=op.filter(j=>j.client===c).sort(byDue);
+        return h("section",{class:"block"},sectionHead(i+1,c,clientKind(c),jobsText(mine.length),"#c-"+slug(c)),mine.map(j=>jobCard(j,"person")));}),
+      op.length?null:h("div",{class:"empty",text:"Nothing open. Well done."}),
+      h("details",{class:"more"},h("summary",{text:"Done in "+monthName+" ("+done.length+")"}),done.length?done.map(j=>jobCard(j,"person")):h("div",{class:"empty",text:"Nothing finished yet this month."})));
+  }
+
+  function render(){
+    const k=decodeURIComponent(location.hash.slice(1));
+    const v=document.getElementById("view");
+    const c=k.startsWith("c-")&&CLIENTS.find(x=>"c-"+slug(x.name)===k);
+    const p=k.startsWith("p-")&&PEOPLE.find(([n])=>"p-"+slug(n)===k);
+    renderNav(c?"c-"+slug(c.name):p?"p-"+slug(p[0]):"");
+    if(c)renderClient(v,c);else if(p)renderPerson(v,p[0],p[1]);else renderHome(v);
+  }
+  function keep(fn){const y=window.scrollY;fn();render();window.scrollTo(0,y)}
+  function route(){render();window.scrollTo(0,0)}
+  window.addEventListener("hashchange",route);
+  route();
+};
+(async function(){
+  const view=document.getElementById("view");
+  const locked=msg=>{view.innerHTML="";const d=document.createElement("div");d.className="empty";d.style.margin="60px 0";d.textContent=msg;view.append(d)};
+  const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
+  let k="";try{k=new URLSearchParams(location.search).get("k")||""}catch(e){}
+  if(!k){locked("This board is private. Open it with the full link from Naseer.");return}
+  try{
+    const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
+    const p=await r.json();
+    const key=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(p.iv)},key,b64(p.ct));
+    window.__BOARD=JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){locked("This link is not valid any more. Ask Naseer for the new link.");return}
+  window.__startBoard();
+})();
+</script>
+
+</body></html>
